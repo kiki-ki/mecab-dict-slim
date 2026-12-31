@@ -13,7 +13,7 @@ mecab-dict-slim -features 0,1,7 SOURCE_DIR TARGET_DIR
 
 `SOURCE_DIR` is the directory of a compiled dictionary, with `sys.dic` in it. Features are numbered from 0, as `%f[0]` in MeCab, and come out in the order you give.
 
-- UniDic and IPADIC are tested.
+- Tried with UniDic and IPADIC.
 - Output formats are dropped from `dicrc`, because they use the old numbers.
 - User dictionaries are not supported.
 

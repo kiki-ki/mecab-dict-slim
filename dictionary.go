@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"slices"
 )
 
 // The layout of a compiled MeCab dictionary: a header, the trie, the tokens, and the features.
@@ -31,9 +32,6 @@ func shrinkDictionary(b []byte, ids connections, choose func(string) string) ([]
 	if h.Magic^magic != uint32(len(b)) || featuresAt+int(h.FeaturesSize) != len(b) {
 		return nil, errors.New("not a compiled MeCab dictionary")
 	}
-	if h.TokensSize%tokenSize != 0 {
-		return nil, errors.New("a word is cut off")
-	}
 	tokens, features := bytes.Clone(b[tokensAt:featuresAt]), b[featuresAt:]
 	var kept bytes.Buffer
 	offsets := map[string]uint32{}
@@ -44,18 +42,11 @@ func shrinkDictionary(b []byte, ids connections, choose func(string) string) ([]
 			id := token[2*side:]
 			old := int(binary.LittleEndian.Uint16(id))
 			if old >= len(renumbered) {
-				return nil, errors.New("a word is not in the matrix")
+				return nil, errors.New("does not match matrix.bin")
 			}
 			binary.LittleEndian.PutUint16(id, renumbered[old])
 		}
-		offset := binary.LittleEndian.Uint32(token[featureOffset:])
-		if int(offset) >= len(features) {
-			return nil, errors.New("a feature is out of the file")
-		}
-		feature, _, ok := bytes.Cut(features[offset:], []byte{0})
-		if !ok {
-			return nil, errors.New("a feature does not end")
-		}
+		feature, _, _ := bytes.Cut(features[binary.LittleEndian.Uint32(token[featureOffset:]):], []byte{0})
 		row := choose(string(feature))
 		offset, seen := offsets[row]
 		if !seen {
@@ -72,12 +63,6 @@ func shrinkDictionary(b []byte, ids connections, choose func(string) string) ([]
 	h.Left, h.Right = ids.width, ids.height
 	h.FeaturesSize = uint32(kept.Len())
 	h.Magic = uint32(featuresAt+kept.Len()) ^ magic
-	var out bytes.Buffer
-	if err := binary.Write(&out, binary.LittleEndian, h); err != nil {
-		return nil, err
-	}
-	out.Write(b[headerSize:tokensAt])
-	out.Write(tokens)
-	out.Write(kept.Bytes())
-	return out.Bytes(), nil
+	head, err := binary.Append(nil, binary.LittleEndian, h)
+	return slices.Concat(head, b[headerSize:tokensAt], tokens, kept.Bytes()), err
 }

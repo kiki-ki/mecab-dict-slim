@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func TestSlimKeepsEveryWord(t *testing.T) {
+func TestShrinkDictionaryKeepsEveryWord(t *testing.T) {
 	rows := []string{
 		"動詞,一般,*,*,五段-ワア行,終止形-一般,オコナウ,行う,行う,オコナウ,行う,オコナウ,和",
 		"動詞,一般,*,*,五段-ワア行,終止形-一般,オコナウ,行う,行なう,オコナウ,行なう,オコナウ,和",
@@ -45,14 +45,19 @@ func TestSlimKeepsEveryWord(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if binary.LittleEndian.Uint32(out)^magic != uint32(len(out)) {
-		t.Error("the size in the header is wrong")
-	}
 	at := headerSize + len(trie)
 	if !bytes.Equal(out[headerSize:at], trie) {
 		t.Error("the trie changed")
 	}
 	kept := out[at+tokens.Len():]
+	want := h
+	want.Magic = uint32(len(out)) ^ magic
+	want.Left, want.Right = ids.width, ids.height
+	want.FeaturesSize = uint32(len(kept))
+	var head header
+	if err := binary.Read(bytes.NewReader(out), binary.LittleEndian, &head); err != nil || head != want {
+		t.Errorf("got header %+v, %v, want %+v", head, err, want)
+	}
 	var got []string
 	for i := range rows {
 		token := out[at+i*tokenSize:][:tokenSize]
@@ -63,8 +68,7 @@ func TestSlimKeepsEveryWord(t *testing.T) {
 		got = append(got, row)
 	}
 	shared := "動詞,五段-ワア行,行う,行う"
-	want := []string{shared, "動詞,五段-ワア行,行う,行なう", shared}
-	if strings.Join(got, "|") != strings.Join(want, "|") {
+	if want := []string{shared, "動詞,五段-ワア行,行う,行なう", shared}; !slices.Equal(got, want) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if n := strings.Count(string(kept), shared); n != 1 {
@@ -91,8 +95,8 @@ func TestShrinkMatrixKeepsEveryCost(t *testing.T) {
 	if ids.rows[0] != 0 || ids.columns[0] != 0 {
 		t.Error("the edge of a sentence is no longer 0")
 	}
-	if ids.width != 3 || ids.height != 2 || len(out) != 4+3*2*2 {
-		t.Fatalf("got %d x %d in %d bytes, want 3 x 2", ids.width, ids.height, len(out))
+	if !bytes.HasPrefix(out, []byte{3, 0, 2, 0}) || ids.width != 3 || ids.height != 2 || len(out) != 4+3*2*2 {
+		t.Fatalf("got %v and %d x %d in %d bytes, want 3 x 2", out[:4], ids.width, ids.height, len(out))
 	}
 	for row := range height {
 		for column := range width {
@@ -139,5 +143,46 @@ func TestBuildWritesNothingAfterAnError(t *testing.T) {
 	}
 	if _, err := os.Stat(target); !os.IsNotExist(err) {
 		t.Error("the target was written")
+	}
+}
+
+func TestBuild(t *testing.T) {
+	dictionary := func(row string) string {
+		h := header{Words: 1, TokensSize: tokenSize, FeaturesSize: uint32(len(row) + 1)}
+		h.Magic = uint32(headerSize+tokenSize+len(row)+1) ^ magic
+		b, err := binary.Append(nil, binary.LittleEndian, h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b) + strings.Repeat("\x00", tokenSize) + row + "\x00"
+	}
+	source, target := t.TempDir(), t.TempDir()
+	for name, content := range map[string]string{
+		"matrix.bin": "\x01\x00\x01\x00\x00\x00",
+		"sys.dic":    dictionary("a,b,c"),
+		"unk.dic":    dictionary("a"),
+		"char.bin":   "categories",
+		"dicrc":      "bos-feature = x,y,z",
+	} {
+		if err := os.WriteFile(filepath.Join(source, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := build(source, target, []int{2, 0}); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]string{
+		"matrix.bin": "\x01\x00\x01\x00\x00\x00",
+		"sys.dic":    "\x00c,a\x00",
+		"unk.dic":    "\x00,a\x00",
+		"char.bin":   "categories",
+		"dicrc":      "bos-feature = z,x\n",
+	} {
+		if got, err := os.ReadFile(filepath.Join(target, name)); err != nil || !strings.Contains(string(got), want) {
+			t.Errorf("%s: got %q, %v, want %q in it", name, got, err, want)
+		}
+	}
+	if err := build(source, target, []int{3}); err == nil {
+		t.Error("a feature that no word has is accepted")
 	}
 }

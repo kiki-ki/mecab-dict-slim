@@ -18,8 +18,9 @@ dictionary is distributed under the BSD License, in the file LICENSE. UniDic
 unidic-lite 1.0.8
 https://github.com/polm/unidic-lite
 
-unidic-lite added entries for 令和 to UniDic, removed words of one letter,
-digit or sign, and changed how unknown words are handled. Its license:
+unidic-lite removed 202 words of one letter, digit or symbol from UniDic, added
+3 words for 令和, and reads some unknown words as symbols instead of nouns. The
+other 756,261 words and their costs are the same. Its license:
 
 Copyright 2020 Paul McCann
 
@@ -46,7 +47,7 @@ Changes made here
 
 mecab-dict-slim made these files from the ones in unidic-lite:
 
-- sys.dic and unk.dic keep 8 of the columns of features.
+- sys.dic and unk.dic keep 8 of the features of each word.
 - matrix.bin keeps one of each set of equal rows and columns, and the words in
   sys.dic and unk.dic refer to the new numbers.
 - dicrc has no output formats.

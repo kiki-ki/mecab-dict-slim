@@ -13,9 +13,9 @@ import (
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("mecab-dict-slim: ")
-	list := flag.String("columns", "", "features to keep, numbered from 0 as in %f[0] of MeCab, such as 0,1,7")
+	list := flag.String("features", "", "features to keep, numbered from 0 as in %f[0] of MeCab")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: mecab-dict-slim -columns 0,1,7 SOURCE_DIR TARGET_DIR")
+		fmt.Fprintln(os.Stderr, "usage: mecab-dict-slim -features 0,1,7 SOURCE_DIR TARGET_DIR")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -23,15 +23,15 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	var columns []int
+	var features []int
 	for s := range strings.SplitSeq(*list, ",") {
 		n, err := strconv.Atoi(strings.TrimSpace(s))
-		if err != nil {
-			log.Fatalf("not a column: %q", s)
+		if err != nil || n < 0 {
+			log.Fatalf("not a feature number: %q", s)
 		}
-		columns = append(columns, n)
+		features = append(features, n)
 	}
-	if err := build(flag.Arg(0), flag.Arg(1), columns); err != nil {
+	if err := build(flag.Arg(0), flag.Arg(1), features); err != nil {
 		log.Fatal(err)
 	}
 }

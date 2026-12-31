@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"slices"
 )
 
 // The layout of a compiled MeCab dictionary: a header, the trie, the tokens, and the features.
@@ -72,12 +73,6 @@ func shrinkDictionary(b []byte, ids connections, choose func(string) string) ([]
 	h.Left, h.Right = ids.width, ids.height
 	h.FeaturesSize = uint32(kept.Len())
 	h.Magic = uint32(featuresAt+kept.Len()) ^ magic
-	var out bytes.Buffer
-	if err := binary.Write(&out, binary.LittleEndian, h); err != nil {
-		return nil, err
-	}
-	out.Write(b[headerSize:tokensAt])
-	out.Write(tokens)
-	out.Write(kept.Bytes())
-	return out.Bytes(), nil
+	head, err := binary.Append(nil, binary.LittleEndian, h)
+	return slices.Concat(head, b[headerSize:tokensAt], tokens, kept.Bytes()), err
 }

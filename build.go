@@ -9,20 +9,17 @@ import (
 	"strings"
 )
 
-// build keeps only the given columns of the features, in that order. A word that lacks a column, as unknown words may, gets an empty one.
-func build(source, target string, columns []int) error {
-	if slices.Min(columns) < 0 {
-		return errors.New("columns are numbered from 0")
-	}
+// build keeps only the given features of each word, in that order. A word that lacks one, as unknown words may, gets an empty one.
+func build(source, target string, features []int) error {
 	var ids connections
 	widest := 0
 	choose := func(row string) string {
 		fields := split(row)
 		widest = max(widest, len(fields))
-		kept := make([]string, len(columns))
-		for i, c := range columns {
-			if c < len(fields) {
-				kept[i] = fields[c]
+		kept := make([]string, len(features))
+		for i, f := range features {
+			if f < len(fields) {
+				kept[i] = fields[f]
 			}
 		}
 		return strings.Join(kept, ",")
@@ -50,8 +47,8 @@ func build(source, target string, columns []int) error {
 			return fmt.Errorf("%s: %w", s.name, err)
 		}
 	}
-	if last := slices.Max(columns); last >= widest {
-		return fmt.Errorf("no word has column %d", last)
+	if last := slices.Max(features); last >= widest {
+		return fmt.Errorf("no word has feature %d", last)
 	}
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		return err

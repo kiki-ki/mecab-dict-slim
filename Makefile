@@ -2,7 +2,7 @@
 
 UNIDIC_LITE := unidic-lite-1.0.8
 UNIDIC_LITE_SHA256 := db9d4572d9fdd4d00a97949d4b0741ec480ee05a7e7e2e32f547500dae27b245
-UNIDIC_LITE_COLUMNS := 0,1,2,4,5,7,10,11
+UNIDIC_LITE_FEATURES := 0,1,2,4,5,7,10,11
 
 .PHONY: test
 test: ## run all tests
@@ -12,7 +12,7 @@ test: ## run all tests
 
 .PHONY: unidic-lite
 unidic-lite: bin/$(UNIDIC_LITE) ## make the prebuilt dictionary again from its source
-	go run . -columns $(UNIDIC_LITE_COLUMNS) bin/$(UNIDIC_LITE)/unidic_lite/dicdir $(UNIDIC_LITE)/dicdir
+	go run . -features $(UNIDIC_LITE_FEATURES) bin/$(UNIDIC_LITE)/unidic_lite/dicdir $(UNIDIC_LITE)
 
 bin/$(UNIDIC_LITE):
 	mkdir -p bin

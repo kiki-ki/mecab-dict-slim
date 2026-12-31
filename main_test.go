@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-func TestSlimKeepsEveryWord(t *testing.T) {
+func TestShrinkDictionaryKeepsEveryWord(t *testing.T) {
 	rows := []string{
 		"動詞,一般,*,*,五段-ワア行,終止形-一般,オコナウ,行う,行う,オコナウ,行う,オコナウ,和",
 		"動詞,一般,*,*,五段-ワア行,終止形-一般,オコナウ,行う,行なう,オコナウ,行なう,オコナウ,和",

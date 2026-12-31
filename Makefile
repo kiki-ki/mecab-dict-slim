@@ -11,7 +11,7 @@ test: ## run all tests
 	cd $(UNIDIC_LITE) && go vet . && go test .
 
 .PHONY: unidic-lite
-unidic-lite: bin/$(UNIDIC_LITE) ## make the prebuilt dictionary again from its source
+unidic-lite: bin/$(UNIDIC_LITE) ## rebuild the dictionary from its source
 	go run . -features $(UNIDIC_LITE_FEATURES) bin/$(UNIDIC_LITE)/unidic_lite/dicdir $(UNIDIC_LITE)
 
 bin/$(UNIDIC_LITE):

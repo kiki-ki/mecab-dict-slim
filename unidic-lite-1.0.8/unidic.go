@@ -6,6 +6,7 @@ package unidic
 import "embed"
 
 // The places of the features of a word, named as in the dicrc of UniDic. New ones are only added at the end.
+// An unknown word has an empty Lemma, OrthBase and PronBase.
 const (
 	POS1 = iota
 	POS2
@@ -15,7 +16,7 @@ const (
 	Lemma
 	OrthBase
 	PronBase
-	Features // how many there are
+	NumFeatures
 )
 
 // FS has the files of the dictionary at its root.

@@ -18,8 +18,8 @@ dictionary is distributed under the BSD License, in the file LICENSE. UniDic
 unidic-lite 1.0.8
 https://github.com/polm/unidic-lite
 
-unidic-lite removed 202 words of one letter, digit or sign from UniDic, added
-3 words for 令和, and reads some unknown words as signs instead of nouns. The
+unidic-lite removed 202 words of one letter, digit or symbol from UniDic, added
+3 words for 令和, and reads some unknown words as symbols instead of nouns. The
 other 756,261 words and their costs are the same. Its license:
 
 Copyright 2020 Paul McCann

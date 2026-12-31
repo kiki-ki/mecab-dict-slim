@@ -48,7 +48,7 @@ func build(source, target string, features []int) error {
 		}
 	}
 	if last := slices.Max(features); last >= widest {
-		return fmt.Errorf("no word has feature %d", last)
+		return fmt.Errorf("no word has feature %d: the last is %d", last, widest-1)
 	}
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		return err
@@ -86,7 +86,7 @@ func shrinkConfig(dicrc []byte, choose func(string) string) ([]byte, error) {
 		case !ok || strings.HasPrefix(key, ";") || strings.HasPrefix(key, "#") || strings.Contains(key, "-format"):
 			continue
 		case key == "userdic":
-			return nil, errors.New("a dictionary with a user dictionary is not supported")
+			return nil, errors.New("user dictionaries are not supported: remove userdic")
 		case key == "bos-feature" || key == "unk-feature":
 			value = choose(value)
 		}

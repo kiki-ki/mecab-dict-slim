@@ -27,7 +27,7 @@ func main() {
 	for s := range strings.SplitSeq(*list, ",") {
 		n, err := strconv.Atoi(strings.TrimSpace(s))
 		if err != nil || n < 0 {
-			log.Fatalf("not the number of a feature: %q", s)
+			log.Fatalf("not a feature number: %q", s)
 		}
 		features = append(features, n)
 	}

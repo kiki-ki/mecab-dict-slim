@@ -7,7 +7,7 @@ go install github.com/kiki-ki/mecab-dict-slim@latest
 mecab-dict-slim -features 0,1,7 SOURCE_DIR TARGET_DIR
 ```
 
-Features are numbered from 0, as `%f[0]` in MeCab. Dictionaries with a user dictionary are not supported.
+Features are numbered from 0, as `%f[0]` in MeCab. Output formats are dropped from `dicrc`, because they use the old numbers. User dictionaries are not supported.
 
 ## Prebuilt dictionaries
 
@@ -25,8 +25,9 @@ import (
 )
 
 tagger, err := mecab.NewFS(unidic.FS, nil)
+// The lemma of a node is strings.Split(node.Feature(), ",")[unidic.Lemma].
 ```
 
 ## License
 
-[MIT](LICENSE) for the tool. Each dictionary has its own `LICENSE` and `NOTICE`; distribute them with a program that embeds it.
+[MIT](LICENSE) for the tool. Each dictionary has its own `LICENSE` and `NOTICE`; distribute them with any program that embeds it.

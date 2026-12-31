@@ -21,16 +21,16 @@ mecab-dict-slim -features 0,1,7 SOURCE_DIR TARGET_DIR
 
 Each one is a Go module.
 
-| Module | Source | Features | Size |
+| Module | Source | Changes | Size |
 |---|---|---|---|
-| [`unidic-lite-1.0.8`](unidic-lite-1.0.8) | [unidic-lite](https://github.com/polm/unidic-lite) 1.0.8, which is UniDic 2.1.2 with [a few changes](unidic-lite-1.0.8/NOTICE) | 8 of 26: `pos1` `pos2` `pos3` `cType` `cForm` `lemma` `orthBase` `pronBase` | 260 MB → 125 MB |
+| [`unidic-lite-1.0.8`](unidic-lite-1.0.8) | [unidic-lite](https://github.com/polm/unidic-lite) 1.0.8, based on UniDic 2.1.2 | [NOTICE](unidic-lite-1.0.8/NOTICE) | 260 MB → 125 MB |
 
 ```go
 import unidic "github.com/kiki-ki/mecab-dict-slim/unidic-lite-1.0.8"
 ```
 
 - `unidic.FS` holds the files. Pass it to a library that reads a dictionary from an `fs.FS`, such as [go-mecab-wasm2go](https://github.com/mattn/go-mecab-wasm2go).
-- Constants such as `unidic.Lemma` tell where each feature is.
+- Constants such as `unidic.Lemma` tell where each feature is. [`unidic.go`](unidic-lite-1.0.8/unidic.go) lists them all.
 
 ## License
 

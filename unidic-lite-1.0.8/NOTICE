@@ -47,7 +47,8 @@ Changes made here
 
 mecab-dict-slim made these files from the ones in unidic-lite:
 
-- sys.dic and unk.dic keep 8 of the features of each word.
+- sys.dic and unk.dic keep 8 of the 26 features of each word: pos1, pos2, pos3,
+  cType, cForm, lemma, orthBase and pronBase.
 - matrix.bin keeps one of each set of equal rows and columns, and the words in
   sys.dic and unk.dic refer to the new numbers.
 - dicrc has no output formats.

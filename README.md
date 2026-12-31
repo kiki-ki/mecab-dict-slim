@@ -18,15 +18,11 @@ Each one is a Go module.
 | [`unidic-lite-1.0.8`](unidic-lite-1.0.8/unidic.go) | [unidic-lite](https://github.com/polm/unidic-lite) 1.0.8, based on UniDic 2.1.2 | 260 MB → 125 MB |
 
 ```go
-import (
-	mecab "github.com/mattn/go-mecab-wasm2go"
-
-	unidic "github.com/kiki-ki/mecab-dict-slim/unidic-lite-1.0.8"
-)
-
-tagger, err := mecab.NewFS(unidic.FS, nil)
-// The lemma of a node is strings.Split(node.Feature(), ",")[unidic.Lemma].
+import unidic "github.com/kiki-ki/mecab-dict-slim/unidic-lite-1.0.8"
 ```
+
+- `unidic.FS` holds the files. Pass it to a library that reads a dictionary from an `fs.FS`, such as [go-mecab-wasm2go](https://github.com/mattn/go-mecab-wasm2go).
+- Constants such as `unidic.Lemma` tell where each feature is.
 
 ## License
 

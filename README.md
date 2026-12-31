@@ -11,11 +11,13 @@ Features are numbered from 0, as `%f[0]` in MeCab. Output formats are dropped fr
 
 ## Prebuilt dictionaries
 
-Each one is a Go module.
+Each one is a Go module. It splits text as its source does, and keeps only some of the features.
 
-| Module | Source | Size |
-|---|---|---|
-| [`unidic-lite-1.0.8`](unidic-lite-1.0.8/unidic.go) | [unidic-lite](https://github.com/polm/unidic-lite) 1.0.8, based on UniDic 2.1.2 | 260 MB → 125 MB |
+| Module | Source | Features | Size |
+|---|---|---|---|
+| [`unidic-lite-1.0.8`](unidic-lite-1.0.8) | [unidic-lite](https://github.com/polm/unidic-lite) 1.0.8 | 8 of 26: `pos1` `pos2` `pos3` `cType` `cForm` `lemma` `orthBase` `pronBase` | 260 MB → 125 MB |
+
+unidic-lite is UniDic 2.1.2 with [a few changes](unidic-lite-1.0.8/NOTICE).
 
 ```go
 import unidic "github.com/kiki-ki/mecab-dict-slim/unidic-lite-1.0.8"
